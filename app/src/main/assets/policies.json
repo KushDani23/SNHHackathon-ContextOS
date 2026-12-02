@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "defaultPolicy": {
+    "sensorSamplingHz": 5,
+    "syncIntervalSec": 60,
+    "notificationMode": "NORMAL",
+    "screenTimeoutMs": 30000,
+    "audioTtsEnabled": false,
+    "reason": "Default balanced policy"
+  },
+  "rules": [
+    {
+      "id": "critical_walking_noisy_low_batt",
+      "match": {
+        "activity": "WALKING",
+        "noise": "NOISY",
+        "battery": "LOW"
+      },
+      "policy": {
+        "sensorSamplingHz": 1,
+        "syncIntervalSec": 600,
+        "notificationMode": "IMPORTANT_ONLY",
+        "screenTimeoutMs": 10000,
+        "audioTtsEnabled": true,
+        "reason": "Walking in noisy environment with low battery: conserve power and use TTS for urgent alerts"
+      }
+    },
+    {
+      "id": "low_battery_poor_network",
+      "match": {
+        "battery": "LOW",
+        "network": "POOR"
+      },
+      "policy": {
+        "sensorSamplingHz": 1,
+        "syncIntervalSec": 900,
+        "notificationMode": "SILENT",
+        "screenTimeoutMs": 10000,
+        "audioTtsEnabled": false,
+        "reason": "Low battery and poor network: minimize radios, sensors, and non-essential alerts"
+      }
+    },
+    {
+      "id": "low_battery_general",
+      "match": {
+        "battery": "LOW"
+      },
+      "policy": {
+        "sensorSamplingHz": 2,
+        "syncIntervalSec": 300,
+        "notificationMode": "IMPORTANT_ONLY",
+        "screenTimeoutMs": 15000,
+        "audioTtsEnabled": false,
+        "reason": "Low battery: throttle sensor sampling and defer background sync"
+      }
+    },
+    {
+      "id": "walking_noisy",
+      "match": {
+        "activity": "WALKING",
+        "noise": "NOISY"
+      },
+      "policy": {
+        "sensorSamplingHz": 10,
+        "syncIntervalSec": 120,
+        "notificationMode": "IMPORTANT_ONLY",
+        "screenTimeoutMs": 15000,
+        "audioTtsEnabled": true,
+        "reason": "Walking in noisy area: enable TTS for important notifications"
+      }
+    },
+    {
+      "id": "noisy_poor_network",
+      "match": {
+        "noise": "NOISY",
+        "network": "POOR"
+      },
+      "policy": {
+        "sensorSamplingHz": 5,
+        "syncIntervalSec": 300,
+        "notificationMode": "IMPORTANT_ONLY",
+        "screenTimeoutMs": 20000,
+        "audioTtsEnabled": true,
+        "reason": "Noisy environment with poor connectivity: filter noise and batch sync"
+      }
+    },
+    {
+      "id": "walking_normal",
+      "match": {
+        "activity": "WALKING",
+        "battery": "NORMAL"
+      },
+      "policy": {
+        "sensorSamplingHz": 15,
+        "syncIntervalSec": 60,
+        "notificationMode": "NORMAL",
+        "screenTimeoutMs": 20000,
+        "audioTtsEnabled": false,
+        "reason": "Walking with normal battery: higher motion sampling"
+      }
+    },
+    {
+      "id": "stationary_quiet_good",
+      "match": {
+        "activity": "STATIONARY",
+        "noise": "QUIET",
+        "battery": "NORMAL",
+        "network": "GOOD"
+      },
+      "policy": {
+        "sensorSamplingHz": 5,
+        "syncIntervalSec": 30,
+        "notificationMode": "NORMAL",
+        "screenTimeoutMs": 60000,
+        "audioTtsEnabled": false,
+        "reason": "Stationary, quiet, good network and battery: full responsiveness"
+      }
+    },
+    {
+      "id": "poor_network_only",
+      "match": {
+        "network": "POOR"
+      },
+      "policy": {
+        "sensorSamplingHz": 5,
+        "syncIntervalSec": 300,
+        "notificationMode": "NORMAL",
+        "screenTimeoutMs": 30000,
+        "audioTtsEnabled": false,
+        "reason": "Poor network: extend sync interval to avoid radio retries"
+      }
+    }
+  ]
+}
