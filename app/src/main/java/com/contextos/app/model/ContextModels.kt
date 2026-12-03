@@ -15,7 +15,6 @@ enum class NoiseState {
 enum class BatteryState {
     LOW,
     NORMAL,
-    // TODO: CHARGING state stub - not yet classified
     CHARGING
 }
 
@@ -28,7 +27,9 @@ data class RawSensorSnapshot(
     val accelMagnitudes: List<Float> = emptyList(),
     val micRms: Float = 0f,
     val batteryPct: Int = 100,
+    val isCharging: Boolean = false,
     val isNetworkGood: Boolean = true,
+    val measuredAccelHz: Float = 0f,
     val timestampMs: Long = System.currentTimeMillis()
 )
 
@@ -36,6 +37,7 @@ data class ContextFeatures(
     val accelStdDev: Float = 0f,
     val micRms: Float = 0f,
     val batteryPct: Int = 100,
+    val isCharging: Boolean = false,
     val isNetworkGood: Boolean = true,
     val timestampMs: Long = System.currentTimeMillis()
 )

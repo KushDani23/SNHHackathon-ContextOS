@@ -35,6 +35,11 @@ class SensorCollector(private val context: Context) : SensorEventListener {
     private val accelBuffer = ArrayDeque<Float>(MAX_ACCEL_SAMPLES)
     private var currentHz: Int = 5
     private var isListening = false
+    private var accelEventCount = 0
+    private var windowStartMs = System.currentTimeMillis()
+    @Volatile
+    var measuredAccelHz: Float = 0f
+        private set
 
     fun start(samplingHz: Int = currentHz) {
         currentHz = samplingHz.coerceIn(1, 50)
@@ -63,17 +68,28 @@ class SensorCollector(private val context: Context) : SensorEventListener {
 
     fun readSnapshot(): RawSensorSnapshot {
         val accelCopy = synchronized(accelBuffer) { accelBuffer.toList() }
+        val (batteryPct, isCharging) = readBatteryInfo()
         return RawSensorSnapshot(
             accelMagnitudes = accelCopy,
             micRms = readMicRmsSafely(),
-            batteryPct = readBatteryPct(),
+            batteryPct = batteryPct,
+            isCharging = isCharging,
             isNetworkGood = readConnectivityGood(),
+            measuredAccelHz = measuredAccelHz,
             timestampMs = System.currentTimeMillis()
         )
     }
 
     override fun onSensorChanged(event: SensorEvent) {
         if (event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
+        val now = System.currentTimeMillis()
+        accelEventCount++
+        val elapsedMs = now - windowStartMs
+        if (elapsedMs >= 1000L) {
+            measuredAccelHz = (accelEventCount * 1000f) / elapsedMs
+            accelEventCount = 0
+            windowStartMs = now
+        }
         val x = event.values[0]
         val y = event.values[1]
         val z = event.values[2]
@@ -88,11 +104,15 @@ class SensorCollector(private val context: Context) : SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
-    private fun readBatteryPct(): Int {
+    private fun readBatteryInfo(): Pair<Int, Boolean> {
         val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-        return if (level >= 0 && scale > 0) (level * 100) / scale else 100
+        val pct = if (level >= 0 && scale > 0) (level * 100) / scale else 100
+        val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+        return pct to isCharging
     }
 
     private fun readConnectivityGood(): Boolean {

@@ -18,13 +18,13 @@ The full ContextOS architecture is designed around five pillars:
 | Component | Status | Notes |
 |---|---|---|
 | Multi-sensor collection (`SensorCollector`, `FeatureExtractor`) | **Partial** | Accel, mic RMS, battery %, connectivity implemented; screen state is a `TODO`. |
-| Context classification (`ContextClassifier`) | **Partial** | `WALKING`/`STATIONARY`, `NOISY`/`QUIET`, `LOW`/`NORMAL`, `GOOD`/`POOR` work; `DRIVING` and `CHARGING` are stubs. |
+| Context classification (`ContextClassifier`) | **Partial** | `WALKING`/`STATIONARY`, `NOISY`/`QUIET`, `LOW`/`NORMAL`/`CHARGING`, `GOOD`/`POOR` work; `DRIVING` is a stub. |
 | Data-driven `PolicyEngine` (`policies.json`) | **Done** | JSON rule matching with specificity ordering; no hardcoded `if/else` chains. |
 | `PolicyApplicator` | **Partial** | Applies `sensorSamplingHz` and `notificationMode`; WorkManager & `screenTimeoutMs` are `TODO`s. |
-| `TemporalPredictor` + `ContextHistoryStore` | **Partial** | Implemented and unit-tested (`TemporalPredictorTest`), not wired into `PolicyEngine`. |
+| `TemporalPredictor` + `ContextHistoryStore` | **Partial** | Implemented, unit-tested (`TemporalPredictorTest`), and shown as read-only preview on `ForecastScreen`; not wired into `PolicyEngine`. |
 | `SimulatorScreen` | **Done** | Sliders for battery, noise, network + walking toggle override `ContextState` live. |
 | `DemoNotificationApp` | **Done** | Demonstrates `NORMAL`, `IMPORTANT_ONLY`, `SILENT`, and `TextToSpeech` readout. |
-| `DemoSensorApp` | **Not started** | Stub class only (`DemoSensorApp.kt`) with `TODO`s. |
+| `DemoSensorApp` | **Done** | Displays requested `sensorSamplingHz` vs measured accelerometer Hz. |
 | Metrics dashboard & CSV logging | **Not started** | `MetricsScreen` shows `"Coming soon"`. |
 | Feedback loop / preference learning | **Not started** | Planned for future sprint. |
 | Explainability layer | **Partial** | One-line `reason` string shown on `PolicyScreen`. |
@@ -68,9 +68,8 @@ The prediction and metrics layers were designed first but integration was deprio
 - **No metrics**: No before/after battery/radio comparison and no CSV logging (`MetricsScreen` is a placeholder).
 - **No feedback learning**: No user override or dismissal feedback loop.
 - **No foreground service**: Context loop runs inside `MainActivity` lifecycle only.
-- **Only one demo app**: `DemoNotificationApp` is functional; `DemoSensorApp` is a stub with `TODO`s.
-- **Predictor not wired**: `TemporalPredictor` is unit-tested but not consumed by `PolicyEngine`.
-- **Partial runtime applicator & permissions**: `WorkManager` sync intervals, `SCREEN_OFF_TIMEOUT`, screen-state sensing, and `ACTIVITY_RECOGNITION` permission handling are unimplemented.
+- **Predictor not wired to policy**: `TemporalPredictor` is unit-tested and previewed on `ForecastScreen`, but not consumed by `PolicyEngine`.
+- **Partial runtime applicator & permissions**: `WorkManager` sync intervals, `SCREEN_OFF_TIMEOUT`, screen-state sensing, `DRIVING` classification, and `ACTIVITY_RECOGNITION` permission handling are unimplemented.
 
 ---
 

@@ -1,0 +1,35 @@
+# Gradle & Android build outputs
+.gradle/
+build/
+app/build/
+captures/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Local configuration & credentials (SDK paths, signing keys, secrets)
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+google-services.json
+.env
+.env.*
+secrets.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+.externalNativeBuild/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

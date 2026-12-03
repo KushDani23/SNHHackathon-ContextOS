@@ -23,11 +23,10 @@ class ContextClassifier {
             NoiseState.QUIET
         }
 
-        // TODO: CHARGING state stub (requires BatteryManager.BATTERY_STATUS_CHARGING check)
-        val battery = if (features.batteryPct <= LOW_BATTERY_PCT_THRESHOLD) {
-            BatteryState.LOW
-        } else {
-            BatteryState.NORMAL
+        val battery = when {
+            features.isCharging -> BatteryState.CHARGING
+            features.batteryPct <= LOW_BATTERY_PCT_THRESHOLD -> BatteryState.LOW
+            else -> BatteryState.NORMAL
         }
 
         val network = if (features.isNetworkGood) {

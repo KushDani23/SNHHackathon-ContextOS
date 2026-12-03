@@ -24,7 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.contextos.app.context.ContextClassifier
 import com.contextos.app.context.ContextHistoryStore
+import com.contextos.app.context.TemporalPredictor
 import com.contextos.app.demo.DemoNotificationApp
+import com.contextos.app.demo.DemoSensorApp
 import com.contextos.app.model.ActivityState
 import com.contextos.app.model.BatteryState
 import com.contextos.app.model.ContextFeatures
@@ -48,6 +50,7 @@ class MainActivity : ComponentActivity() {
     private val featureExtractor = FeatureExtractor()
     private val classifier = ContextClassifier()
     private val historyStore = ContextHistoryStore()
+    private val temporalPredictor = TemporalPredictor()
     private lateinit var policyEngine: PolicyEngine
     private lateinit var policyApplicator: PolicyApplicator
 
@@ -67,7 +70,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 var selectedTab by remember { mutableIntStateOf(0) }
-                val tabs = listOf("Simulator", "Live", "Policy", "Forecast", "Metrics", "Demo")
+                val tabs = listOf("Simulator", "Live", "Policy", "Forecast", "Metrics", "Notif Demo", "Sensor Demo")
 
                 var simulatorEnabled by remember { mutableStateOf(true) }
                 var simBattery by remember { mutableFloatStateOf(80f) }
@@ -78,6 +81,8 @@ class MainActivity : ComponentActivity() {
                 var liveFeatures by remember { mutableStateOf(ContextFeatures()) }
                 var activeState by remember { mutableStateOf(ContextState()) }
                 var activePolicy by remember { mutableStateOf(policyEngine.evaluate(activeState)) }
+                var forecast by remember { mutableStateOf(temporalPredictor.predict(emptyList())) }
+                var measuredHz by remember { mutableFloatStateOf(0f) }
 
                 LaunchedEffect(
                     simulatorEnabled,
@@ -97,16 +102,19 @@ class MainActivity : ComponentActivity() {
                         val policy = policyEngine.evaluate(simState)
                         activePolicy = policy
                         policyApplicator.apply(policy)
+                        measuredHz = sensorCollector.measuredAccelHz
                     } else {
                         while (!simulatorEnabled) {
                             val raw = sensorCollector.readSnapshot()
                             val features = featureExtractor.extract(raw)
                             historyStore.add(features)
+                            forecast = temporalPredictor.predict(historyStore.recent())
                             val state = classifier.classify(features)
                             val policy = policyEngine.evaluate(state)
                             liveFeatures = features
                             activeState = state
                             activePolicy = policy
+                            measuredHz = raw.measuredAccelHz
                             policyApplicator.apply(policy)
                             delay(1000L)
                         }
@@ -150,9 +158,10 @@ class MainActivity : ComponentActivity() {
                                 simulatorOverrideActive = simulatorEnabled
                             )
                             2 -> PolicyScreen(policy = activePolicy)
-                            3 -> ForecastScreen()
+                            3 -> ForecastScreen(forecast = forecast)
                             4 -> MetricsScreen()
                             5 -> DemoNotificationApp(policy = activePolicy)
+                            6 -> DemoSensorApp(policy = activePolicy, measuredHz = measuredHz)
                         }
                     }
                 }

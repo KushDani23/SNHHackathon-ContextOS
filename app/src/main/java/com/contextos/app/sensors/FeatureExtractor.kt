@@ -12,6 +12,7 @@ class FeatureExtractor {
             accelStdDev = accelStd,
             micRms = snapshot.micRms,
             batteryPct = snapshot.batteryPct,
+            isCharging = snapshot.isCharging,
             isNetworkGood = snapshot.isNetworkGood,
             timestampMs = snapshot.timestampMs
         )
