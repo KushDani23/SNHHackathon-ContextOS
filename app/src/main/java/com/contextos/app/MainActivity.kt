@@ -83,6 +83,8 @@ class MainActivity : ComponentActivity() {
                 var activePolicy by remember { mutableStateOf(policyEngine.evaluate(activeState)) }
                 var forecast by remember { mutableStateOf(temporalPredictor.predict(emptyList())) }
                 var measuredHz by remember { mutableFloatStateOf(0f) }
+                var policyEvaluations by remember { mutableIntStateOf(0) }
+                var sensorSamplesSaved by remember { mutableIntStateOf(0) }
 
                 LaunchedEffect(
                     simulatorEnabled,
@@ -103,6 +105,10 @@ class MainActivity : ComponentActivity() {
                         activePolicy = policy
                         policyApplicator.apply(policy)
                         measuredHz = sensorCollector.measuredAccelHz
+                        policyEvaluations++
+                        if (policy.sensorSamplingHz < 5) {
+                            sensorSamplesSaved += (5 - policy.sensorSamplingHz)
+                        }
                     } else {
                         while (!simulatorEnabled) {
                             val raw = sensorCollector.readSnapshot()
@@ -116,6 +122,10 @@ class MainActivity : ComponentActivity() {
                             activePolicy = policy
                             measuredHz = raw.measuredAccelHz
                             policyApplicator.apply(policy)
+                            policyEvaluations++
+                            if (policy.sensorSamplingHz < 5) {
+                                sensorSamplesSaved += (5 - policy.sensorSamplingHz)
+                            }
                             delay(1000L)
                         }
                     }
@@ -159,7 +169,11 @@ class MainActivity : ComponentActivity() {
                             )
                             2 -> PolicyScreen(policy = activePolicy)
                             3 -> ForecastScreen(forecast = forecast)
-                            4 -> MetricsScreen()
+                            4 -> MetricsScreen(
+                                activePolicy = activePolicy,
+                                policyEvaluations = policyEvaluations,
+                                sensorSamplesSaved = sensorSamplesSaved
+                            )
                             5 -> DemoNotificationApp(policy = activePolicy)
                             6 -> DemoSensorApp(policy = activePolicy, measuredHz = measuredHz)
                         }

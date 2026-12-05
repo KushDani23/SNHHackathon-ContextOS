@@ -25,7 +25,7 @@ The full ContextOS architecture is designed around five pillars:
 | `SimulatorScreen` | **Done** | Sliders for battery, noise, network + walking toggle override `ContextState` live. |
 | `DemoNotificationApp` | **Done** | Demonstrates `NORMAL`, `IMPORTANT_ONLY`, `SILENT`, and `TextToSpeech` readout. |
 | `DemoSensorApp` | **Done** | Displays requested `sensorSamplingHz` vs measured accelerometer Hz. |
-| Metrics dashboard & CSV logging | **Not started** | `MetricsScreen` shows `"Coming soon"`. |
+| Metrics dashboard & CSV logging | **Partial** | `MetricsScreen` shows before/after baseline comparison & in-memory session counters; CSV logging not started. |
 | Feedback loop / preference learning | **Not started** | Planned for future sprint. |
 | Explainability layer | **Partial** | One-line `reason` string shown on `PolicyScreen`. |
 | Foreground service | **Not started** | Runs in `MainActivity` lifecycle. |
@@ -65,7 +65,7 @@ The prediction and metrics layers were designed first but integration was deprio
 
 ## Known gaps
 
-- **No metrics**: No before/after battery/radio comparison and no CSV logging (`MetricsScreen` is a placeholder).
+- **No CSV telemetry logging**: `MetricsScreen` shows in-memory before/after comparisons, but no persistent CSV export.
 - **No feedback learning**: No user override or dismissal feedback loop.
 - **No foreground service**: Context loop runs inside `MainActivity` lifecycle only.
 - **Predictor not wired to policy**: `TemporalPredictor` is unit-tested and previewed on `ForecastScreen`, but not consumed by `PolicyEngine`.
